@@ -1,4 +1,4 @@
-from rest_framework import generics, permissions, pagination
+from rest_framework import generics, permissions, pagination, viewsets
 from . import models
 from .serializers import (
     VendorSerializer, VendorDetailSerializer,
@@ -7,7 +7,8 @@ from .serializers import (
      OrderSerializer,  OrderDetailSerializer,
      OrderItemSerializer, OrderItemDetailSerializer,
      CategorySerializer, CategoryDetailSerializer,
-     SubCategorySerializer, SubCategoryDetailSerializer
+     SubCategorySerializer, SubCategoryDetailSerializer,
+     CustomerAddressSerializer, ProductRatingSerializer
 )
 
 from .pagination import CustomPagination
@@ -15,13 +16,13 @@ from .pagination import CustomPagination
 class VendorList(generics.ListCreateAPIView):
     queryset = models.Vendor.objects.all()
     serializer_class = VendorSerializer
-    # permission_classes = [permissions.IsAuthenticated]
+   
 
 
 class VendorDetail(generics.RetrieveUpdateDestroyAPIView):
     queryset = models.Vendor.objects.all()
     serializer_class = VendorDetailSerializer
-    # permission_classes = [permissions.IsAuthenticated]
+   
 
 
 # ---------------- Product Views ----------------
@@ -49,10 +50,15 @@ class CustomerDetail(generics.RetrieveUpdateDestroyAPIView):
 
 
 
-class OrderList(generics.ListCreateAPIView):
-    queryset = models.Order.objects.all()
+class OrderList(generics.ListAPIView):
+    #queryset = models.Order.objects.all()
     serializer_class = OrderSerializer
 
+def get_queryset(self):
+     order_id=self.kwargs['pk']
+     order=models.Order.objects.get(id=order_id)
+     order_items= models.OrderItems.objects.filter(order=order)
+     return order_items
 
 
 class OrderDetail(generics.RetrieveUpdateDestroyAPIView):
@@ -92,3 +98,12 @@ class SubCategoryList(generics.ListCreateAPIView):
 class SubCategoryDetail(generics.RetrieveUpdateDestroyAPIView):
     queryset = models.SubCategory.objects.all()
     serializer_class = SubCategoryDetailSerializer
+
+
+class CustomerAddressViewSet(viewsets.ModelViewSet):
+    queryset = models.CustomerAddress.objects.all()
+    serializer_class = CustomerAddressSerializer
+
+class ProductRatingViewSet(viewsets.ModelViewSet):
+    queryset = models.ProductRating.objects.all()
+    serializer_class = ProductRatingSerializer

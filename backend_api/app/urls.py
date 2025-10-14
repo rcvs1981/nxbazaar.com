@@ -1,5 +1,10 @@
-from django.urls import path
+from django.urls import path, include
 from . import views
+from rest_framework import routers 
+
+router=routers.DefaultRouter()
+router.register('address',views.CustomerAddressViewSet)
+router.register('productrating',views.ProductRatingViewSet)
 
 urlpatterns = [
     path('vendors/', views.VendorList.as_view(), name='vendor-list'),
@@ -22,4 +27,7 @@ urlpatterns = [
 
     path('subcategories/', views.SubCategoryList.as_view(), name='subcategory-list'),
     path('subcategories/<int:pk>/', views.SubCategoryDetail.as_view(), name='subcategory-detail'),
+
+     path('', include(router.urls)),
 ]
+
